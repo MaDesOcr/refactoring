@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// NOTE (SQLite): depending on your Prisma/SQLite setup, enums may not be supported.
+// We model status as a String with app-level validation (TODO | DOING | DONE).
+// If you switch to Postgres/MySQL later, you can re-introduce a Prisma enum.
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tasks     Task[]
+}
+
+model Task {
+  id          Int        @id @default(autoincrement())
+  title       String
+  description String?
+  status      String     @default("TODO")
+  priority    Int        @default(2)
+  dueDate     DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  userId      Int?
+  user        User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([priority])
+}
